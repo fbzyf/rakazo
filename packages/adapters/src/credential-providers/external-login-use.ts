@@ -115,6 +115,8 @@ export const NOT_CODE_CAPABLE_TOOLS: ReadonlySet<string> = new Set([
   "remove_mcp_server",
   "web_search",
   "web_fetch",
+  "design_crm_visit_search",
+  "design_crm_visit_get",
   "weather_forecast",
   "places_search",
   "user_computer_list",

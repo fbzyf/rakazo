@@ -669,6 +669,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         setNewSpaceOpen={dialogs.setNewSpaceOpen}
         setCreateBotOpen={dialogs.setCreateBotOpen}
         chatMenu={chatMenu}
+        setBotTemplatesOpen={dialogs.setBotTemplatesOpen}
         roster={
           <SidebarRoster
             mini={sidebar.mini}

@@ -1,9 +1,11 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
+import type { PublishedBotTemplateAudience } from "@rakazo/contracts";
 import type { NativeStackNavigationOptions } from "expo-router";
 import { useNavigation, useRouter } from "expo-router";
 import { useRef } from "react";
 import { Alert, View } from "react-native";
+import { rpc } from "../../lib/api/api";
 import { errorText } from "../../lib/api/user-error";
 import {
   archiveBot,
@@ -59,6 +61,22 @@ export function useBotProfileActions(botId: string, name: string): BotProfileAct
     },
     // Not `closesScreen`: a profile left open under Edit stays mounted and must be able to duplicate again.
   });
+  function shareAsTemplate(audience: PublishedBotTemplateAudience) {
+    void rpc("botTemplates/publish", { botId, audience }).catch((error) =>
+      Alert.alert(t`Could not share template`, errorText(error, t`Try again.`)),
+    );
+  }
+  function chooseTemplateAudience() {
+    Alert.alert(
+      t`Share as template`,
+      `${t`People allowed to see this template can read its name, description, and instructions. Do not include passwords, secrets, or customer data.`}\n\n${t`They get their own copy. Schedules start paused. Chats, memory, and saved sign-ins stay with you.`}`,
+      [
+        { text: t`Cancel`, style: "cancel" },
+        { text: t`Everyone who can log in`, onPress: () => shareAsTemplate("signed_in") },
+        { text: t`This workspace`, onPress: () => shareAsTemplate("space") },
+      ],
+    );
+  }
   return [
     {
       id: "duplicate",
@@ -66,6 +84,11 @@ export function useBotProfileActions(botId: string, name: string): BotProfileAct
       onPress: () => {
         if (!leaving.current) duplicate.run({ askedIn: searchInboxSession() });
       },
+    },
+    {
+      id: "share-template",
+      text: t`Share as template`,
+      onPress: chooseTemplateAudience,
     },
     {
       id: "clear",

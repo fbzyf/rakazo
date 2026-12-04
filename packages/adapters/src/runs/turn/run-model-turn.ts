@@ -7,6 +7,7 @@ import { noteToolLookup } from "../../credential-providers/external-login-use.js
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
 import { backgroundHelpersAllowed } from "../../tasks/background-helpers.js";
+import { isDesignCrmVisitToolName } from "../../design-crm-tools.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { promptVersion } from "../assembly/prompt-version.js";
 import type { AssembledTurn } from "../assembly/run-assembly.js";
@@ -253,6 +254,7 @@ function modelTurnRequest(
         trigger: run.trigger,
       }),
       userComputer,
+      designCrmVisitEnabled: strategicBuiltins.some((tool) => isDesignCrmVisitToolName(tool.name)),
     })
       .filter((instruction): instruction is string => Boolean(instruction))
       .join("\n\n"),

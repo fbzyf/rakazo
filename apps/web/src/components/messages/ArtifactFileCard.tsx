@@ -523,22 +523,36 @@ function VideoArtifactPreview({ onDownload, ...props }: PlayableArtifactProps) {
   );
 }
 
-export function VideoPreview({ bytes, name }: { bytes: Uint8Array; name: string }) {
-  const [src, setSrc] = useState<string>();
+export function VideoPreview({
+  src,
+  bytes,
+  name,
+  onError,
+}: {
+  src?: string;
+  bytes?: Uint8Array;
+  name: string;
+  onError?: () => void;
+}) {
+  const [blobSrc, setBlobSrc] = useState<string>();
   useEffect(() => {
+    if (!bytes) return;
     const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "video/mp4" }));
-    setSrc(url);
+    setBlobSrc(url);
     return () => URL.revokeObjectURL(url);
   }, [bytes]);
+  const playback = src ?? blobSrc;
+  if (!playback) return null;
   return (
     // biome-ignore lint/a11y/useMediaCaption: Attachment playback has no caption track supplied by the author.
     <video
-      src={src}
+      src={playback}
       controls
       playsInline
       preload="metadata"
       aria-label={name}
       className="h-full w-full object-contain"
+      onError={onError}
     />
   );
 }
