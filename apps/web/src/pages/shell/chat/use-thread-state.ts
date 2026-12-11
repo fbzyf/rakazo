@@ -1,5 +1,5 @@
 import type { Routine, TaughtSkill, ThreadMessage, ThreadSnapshot } from "@rakazo/contracts";
-import { withLiveStreamingProgress } from "@rakazo/core";
+import { reconcileVisibleThreadSnapshot, withLiveStreamingProgress } from "@rakazo/core";
 import { useEffect, useRef, useState } from "react";
 
 export type PinnedAround = {
@@ -28,13 +28,18 @@ export function useThreadState(streamResponses: boolean) {
   const pinnedAroundRef = useRef<PinnedAround | null>(null);
   const progressFrameRef = useRef<number | null>(null);
 
+  function publishVisible(next: ThreadSnapshot | null) {
+    const visible = withLiveStreamingProgress(next, streamResponsesRef.current);
+    setSnapshot((previous) => reconcileVisibleThreadSnapshot(previous, visible));
+  }
+
   function commitSnapshot(next: ThreadSnapshot | null, defer = false) {
     snapshotRef.current = next;
     if (defer && typeof requestAnimationFrame === "function") {
       if (progressFrameRef.current === null) {
         progressFrameRef.current = requestAnimationFrame(() => {
           progressFrameRef.current = null;
-          setSnapshot(withLiveStreamingProgress(snapshotRef.current, streamResponsesRef.current));
+          publishVisible(snapshotRef.current);
         });
       }
       return;
@@ -43,7 +48,7 @@ export function useThreadState(streamResponses: boolean) {
       cancelAnimationFrame(progressFrameRef.current);
       progressFrameRef.current = null;
     }
-    setSnapshot(withLiveStreamingProgress(next, streamResponsesRef.current));
+    publishVisible(next);
   }
 
   useEffect(
@@ -57,7 +62,7 @@ export function useThreadState(streamResponses: boolean) {
   );
 
   useEffect(() => {
-    setSnapshot(withLiveStreamingProgress(snapshotRef.current, streamResponses));
+    publishVisible(snapshotRef.current);
   }, [streamResponses]);
 
   function updateSnapshot(update: (prev: ThreadSnapshot | null) => ThreadSnapshot | null) {

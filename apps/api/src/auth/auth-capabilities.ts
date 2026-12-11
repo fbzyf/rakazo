@@ -10,6 +10,44 @@ import { nativePasskeys } from "../http/app-association.js";
 import { mountFirstAccount } from "./first-account.js";
 import { cacheFirstAccountAvailability, firstAccountAvailable } from "./first-account-link.js";
 
+/** Public `/api/auth/capabilities` body, including the optional WeCom flag. */
+export function publicAuthCapabilities(input: {
+  oidc?: { name: string };
+  ssoAvailability?: "available" | "unavailable" | "checking";
+  providers?: AuthCapabilities["providers"];
+  passwordAuth?: boolean;
+  hasEmail: boolean;
+  emailCode: boolean;
+  registrationOpen?: boolean;
+  billing: boolean;
+  wecom: boolean;
+  webOrigin: string;
+  passkeyRpId?: string | null;
+  nativePasskeys?: AuthCapabilities["nativePasskeys"];
+  crispWebsiteId?: string | null;
+  demoAccount?: AuthCapabilities["demoAccount"];
+}): AuthCapabilities {
+  const passwordAuth = input.passwordAuth !== false;
+  return {
+    sso: input.oidc
+      ? { name: input.oidc.name, availability: input.ssoAvailability ?? "checking" }
+      : null,
+    providers: input.providers,
+    passwordAuth,
+    passwordReset: passwordAuth && input.hasEmail,
+    resetUrl:
+      passwordAuth && input.hasEmail ? new URL("/reset-password", input.webOrigin).href : null,
+    emailCode: input.emailCode,
+    registrationOpen: input.registrationOpen,
+    billing: input.billing,
+    wecom: input.wecom,
+    passkeyRpId: input.passkeyRpId ?? null,
+    nativePasskeys: input.nativePasskeys,
+    crispWebsiteId: input.crispWebsiteId ?? null,
+    demoAccount: input.demoAccount ?? null,
+  };
+}
+
 /** `GET /api/auth/capabilities`: the sign-in options this deployment offers. */
 export function mountAuthCapabilities(
   app: Hono,
@@ -45,6 +83,7 @@ export function mountAuthCapabilities(
       registrationOpen: env.firstAccountSetup ? false : registrationOpen,
       firstAccountSetup: env.firstAccountSetup ? await setupAvailability.read() : undefined,
       billing: Boolean(billing),
+      wecom: Boolean(env.wecom),
       passkeyRpId: auth.passkeyRpId,
       nativePasskeys: nativePasskeys(env, auth.passkeyRpId),
       passkeySignInUrl: auth.passkeyRpId

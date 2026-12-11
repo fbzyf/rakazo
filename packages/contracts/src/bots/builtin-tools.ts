@@ -104,6 +104,8 @@ export const BUILTIN_TOOL_NAMES = [
   "collections",
   "save_collection",
   "workspace_calendar",
+  "design_crm_visit_search",
+  "design_crm_visit_get",
   "schedule_create",
   "schedule_list",
   "schedule_events",

@@ -23,6 +23,7 @@ import {
   FolderPlus,
   Pencil,
   Pin,
+  Share2,
   Trash2,
 } from "lucide-react";
 
@@ -44,6 +45,7 @@ export function BotContextMenu({
   onEdit,
   onDuplicate,
   onExportChat,
+  onShareAsTemplate,
   onClear,
   onArchive,
   onDelete,
@@ -63,6 +65,7 @@ export function BotContextMenu({
   onEdit: () => void;
   onDuplicate: () => void;
   onExportChat: () => void;
+  onShareAsTemplate?: () => void;
   onClear: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -165,6 +168,12 @@ export function BotContextMenu({
         <Download />
         {t`Export chat`}
       </ContextMenuItem>
+      {onShareAsTemplate ? (
+        <ContextMenuItem onClick={onShareAsTemplate}>
+          <Share2 />
+          {t`Share as template`}
+        </ContextMenuItem>
+      ) : null}
       <ContextMenuSeparator />
       <ContextMenuItem onClick={onClear}>
         <Eraser />

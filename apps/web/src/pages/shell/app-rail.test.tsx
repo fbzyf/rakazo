@@ -56,6 +56,7 @@ const collapsedSidebarHeader = (
     setNewSpaceOpen={noop}
     openAgentImport={noop}
     setCreateBotOpen={noop}
+    setBotTemplatesOpen={noop}
   />
 );
 

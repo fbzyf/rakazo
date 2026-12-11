@@ -7,6 +7,7 @@ import { buildAgentMemoryPrompt } from "../../memory/memory-context.prompt.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
 import { backgroundHelpersAllowed, HELPER_RUN_LIMITS } from "../../tasks/background-helpers.js";
+import { isDesignCrmVisitToolName } from "../../design-crm-tools.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { promptVersion } from "../assembly/prompt-version.js";
 import { snapshotReply } from "../assembly/reply-snapshot.js";
@@ -266,6 +267,7 @@ function modelTurnRequest(
       }),
       memoryArchiveOffered: tools.some((tool) => tool.name === "read_memory_archive"),
       userComputer,
+      designCrmVisitEnabled: strategicBuiltins.some((tool) => isDesignCrmVisitToolName(tool.name)),
     })
       .filter((instruction): instruction is string => Boolean(instruction))
       .join("\n\n"),

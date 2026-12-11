@@ -191,6 +191,14 @@ export function ChatContextMenu({
           navigate(bot ? `/app/${copy.id}` : `/app/g/${copy.id}`);
         });
       }}
+      onShareAsTemplate={
+        bot
+          ? () => {
+              dialogs.setShareTemplateBot(bot);
+              onClose();
+            }
+          : undefined
+      }
       onExportChat={() => {
         onClose();
         const toastId = toast.loading(t`Exporting chat…`);

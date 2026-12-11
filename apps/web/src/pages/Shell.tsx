@@ -678,6 +678,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         setCreateBotOpen={dialogs.setCreateBotOpen}
         chatMenu={chatMenu}
         pins={{ rpc, queries, enabled: Boolean(bootstrapMe?.spaceId), onOpenPage: pages.open }}
+        setBotTemplatesOpen={dialogs.setBotTemplatesOpen}
         roster={
           <SidebarRoster
             mini={sidebar.mini}
