@@ -424,13 +424,14 @@ describe("bot profile", () => {
     expect(items.map((item) => item.label)).toEqual([
       "Duplicate",
       "Export chat",
+      "Share as template",
       "Archive",
       "Clear conversation",
       "Delete",
     ]);
     const cleared = vi.fn();
     const stop = onConversationCleared(cleared);
-    items[3]!.onPress();
+    items.find((item) => item.label === "Clear conversation")!.onPress();
     const [, , buttons] = alert.mock.lastCall as [
       string,
       string,

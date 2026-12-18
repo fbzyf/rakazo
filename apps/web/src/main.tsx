@@ -20,6 +20,7 @@ import { markAfterPaint, markOnce } from "./lib/platform/performance";
 import { installPreloadRecovery } from "./lib/platform/preload-recovery";
 import { applyUiAppearance, watchSystemAppearance } from "./lib/preferences/ui-appearance";
 import { queryClient } from "./lib/query/query";
+import { applyWeComWebViewDocument } from "./lib/wecom-webview";
 import { registerServiceWorker } from "./pwa/register";
 import { lockStandaloneZoom } from "./pwa/standalone";
 import "./styles.css";
@@ -31,6 +32,7 @@ registerServiceWorker();
 lockStandaloneZoom();
 applyUiDirection(resolveUiLocale());
 applyUiAppearance();
+applyWeComWebViewDocument();
 captureReferral(window.location.search);
 
 function PerformanceProbe() {

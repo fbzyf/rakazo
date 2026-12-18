@@ -54,6 +54,7 @@ import type { Prisma } from "@rakazo/db";
 import {
   assertCanChangeBot,
   botProfileLabelsChanged,
+  ComputerLimitError,
   commitBotUpdate,
   conversationModeOf,
   deploymentModelChangesScope,
@@ -65,6 +66,7 @@ import {
   recordSecurityEvent,
   runAsSystem,
   setBotAccess,
+  SpaceDeletionInProgressError,
   settingsTarget,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
@@ -96,6 +98,17 @@ import { botDetailsRoutes } from "./bot-details.js";
 import { botTemplateRoutes } from "./bot-templates.js";
 import type { RouterContext } from "./context.js";
 import { computerContext, THREAD_MESSAGE_PAGE_SIZE } from "./shared.js";
+
+/** Surface a Space deletion race as a retryable conflict instead of a generic failure. */
+export function mapSpaceLifecycleError(error: unknown): unknown {
+  if (error instanceof SpaceDeletionInProgressError) {
+    return new ORPCError("CONFLICT", { message: error.message });
+  }
+  if (error instanceof ComputerLimitError) {
+    return new ORPCError("BAD_REQUEST", { message: error.message });
+  }
+  return error;
+}
 
 function vaultScope(actor: Actor, vault?: SettingsScope, everySpace?: boolean) {
   return {

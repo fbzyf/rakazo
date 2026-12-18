@@ -55,6 +55,7 @@ import {
 import { computerUnavailableToolReason } from "./run-tool-selection.prompt.js";
 import { approvalRuleTools } from "./run-tools-approval-rules.js";
 import { collectionTools } from "./run-tools-collections.js";
+import { designCrmTools } from "../../run-tools-design-crm.js";
 import { computerTools, pageBrowserTool } from "./run-tools-computer.js";
 import { devSandboxTools } from "./run-tools-dev-sandbox.js";
 import { emailTools } from "./run-tools-email.js";
@@ -88,6 +89,7 @@ const ownComputerResult = (tool: string) =>
 const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(computerTools),
   ...Object.entries(devSandboxTools),
+  ...Object.entries(designCrmTools),
   ...Object.entries(fileTools),
   ...Object.entries(pageTools),
   ...Object.entries(memoryTools),

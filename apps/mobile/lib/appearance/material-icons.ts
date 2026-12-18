@@ -3,4 +3,5 @@ export const materialIcons = {
   group: require("../../assets/material-icons/group.xml"),
   create_new_folder: require("../../assets/material-icons/create_new_folder.xml"),
   grid_view: require("../../assets/material-icons/grid_view.xml"),
+  article: require("../../assets/material-icons/article.xml"),
 };

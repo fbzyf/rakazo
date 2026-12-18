@@ -337,12 +337,14 @@ export function ComposerAttach({
   disabled,
   onAttach,
   leading,
+  buttonClassName,
 }: {
   attachRef: RefObject<HTMLElement | null>;
   secondRow: string;
   disabled?: boolean;
   onAttach: () => void;
   leading?: ReactNode;
+  buttonClassName?: string;
 }) {
   const { t } = useLingui();
   return (
@@ -354,7 +356,7 @@ export function ComposerAttach({
           aria-label={t`Attach file`}
           disabled={disabled}
           onClick={onAttach}
-          className="shrink-0 rounded-full border border-border bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className={`shrink-0 rounded-full border border-border bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${buttonClassName ?? ""}`}
         >
           <Plus size={16} strokeWidth={2} />
         </Button>

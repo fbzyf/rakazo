@@ -25,8 +25,13 @@ import {
   webOriginFromEnv,
   workspaceSaveLimits,
 } from "@rakazo/adapters";
-import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
-import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
+import type { OidcConfig, SocialAuthConfig, WecomConfig } from "@rakazo/auth";
+import {
+  API_KEY_RATE_LIMIT,
+  oidcAuthorizationParams,
+  socialAuthFromFields,
+  wecomConfigFromEnv,
+} from "@rakazo/auth";
 import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
 import {
   isPrivateNetworkHost,
@@ -76,6 +81,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Bearer token the identity provider presents to provision accounts over SCIM. */
   scimBearerToken?: string;
   enrollmentOrganizationId?: string;
+  wecom?: WecomConfig;
   nodeEnv: string;
   desktopStackToken?: string;
   desktopPhonePairing?: boolean;
@@ -359,6 +365,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     throw new Error(
       "AUTH_ENROLLMENT_ORGANIZATION_ID requires one organization ID and self-hosted OIDC or SCIM",
     );
+  const wecom = wecomConfigFromEnv(source);
   const authSecret = resolveAuthSecret(source);
   const webOrigin = webOriginFromEnv(source);
   const sandboxProvider = resolveSandboxProvider(source);
@@ -372,6 +379,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     social,
     scimBearerToken,
     enrollmentOrganizationId,
+    wecom,
     nodeEnv: source.NODE_ENV ?? "",
     databaseUrl: required(source, "DATABASE_URL"),
     realtimeDatabaseUrl: source.REALTIME_DATABASE_URL ?? required(source, "DATABASE_URL"),
