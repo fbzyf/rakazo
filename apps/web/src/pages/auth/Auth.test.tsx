@@ -525,7 +525,10 @@ it("sends the code on the first Continue but never submits an unfinished code", 
 
 it("signs in with a typed password and emails a code when it is blank", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(codeCapabilities);
-  vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
+  vi.mocked(authClient.signIn.email).mockResolvedValue({
+    data: { user: { id: "user-1" } },
+    error: null,
+  } as never);
   await render();
   const password = host.querySelector<HTMLInputElement>('input[type="password"]')!;
   expect(password.required).toBe(false);
@@ -555,7 +558,10 @@ it("leaves the password form unchanged without email codes", async () => {
 it("commits a WeCom session with a document navigation after password sign-in", async () => {
   wecom.isWeComWebView.mockReturnValue(true);
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...codeCapabilities, emailCode: false });
-  vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
+  vi.mocked(authClient.signIn.email).mockResolvedValue({
+    data: { user: { id: "user-1" } },
+    error: null,
+  } as never);
   await render();
   await enter(host.querySelector('input[name="email"]'), "person@example.com");
   await enter(host.querySelector('input[type="password"]'), "password12");
@@ -569,7 +575,10 @@ it("commits a WeCom session with a document navigation after password sign-in", 
 
 it("keeps waiting for the session refetch when the WebView is not WeCom", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...codeCapabilities, emailCode: false });
-  vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
+  vi.mocked(authClient.signIn.email).mockResolvedValue({
+    data: { user: { id: "user-1" } },
+    error: null,
+  } as never);
   await render();
   await enter(host.querySelector('input[name="email"]'), "person@example.com");
   await enter(host.querySelector('input[type="password"]'), "password12");

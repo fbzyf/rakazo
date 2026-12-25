@@ -61,7 +61,7 @@ export function useShellDialogs() {
   const [newSpaceOpen, setNewSpaceOpen] = useState<boolean | { spaceId: string }>(false);
   const [createBotOpen, setCreateBotOpen] = useState(false);
   const [botTemplatesOpen, setBotTemplatesOpen] = useState(false);
-  const [shareTemplateBot, setShareTemplateBot] = useState<Bot | null>(null);
+  const [shareTemplateBot, setShareTemplateBot] = useState<Pick<Bot, "id"> | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   return {
     deleteTarget,
