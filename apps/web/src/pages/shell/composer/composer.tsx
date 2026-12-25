@@ -53,6 +53,11 @@ import { ComposerReplyPreview } from "../chat/chat-context";
 import type { PendingAttachment } from "../chat/chat-shared";
 import { previewMessageText } from "../chat/chat-shared";
 import { isApplePlatform, isEditableTarget, primaryModifier } from "../shell-shortcuts";
+import {
+  isWeComWebView,
+  WECOM_ATTACHMENT_ACCEPT,
+  WECOM_FILE_INPUT_CLASS,
+} from "../../../lib/wecom-webview";
 import { ComposerDock, noDock } from "./composer-dock";
 import type { ComposerErrorProps } from "./composer-error";
 import { ComposerError } from "./composer-error";
@@ -793,8 +798,8 @@ const ComposerBody = memo(function Composer({
           ref={fileInputRef}
           type="file"
           multiple
-          accept={ATTACHMENT_ACCEPT}
-          className="hidden"
+          accept={isWeComWebView() ? WECOM_ATTACHMENT_ACCEPT : ATTACHMENT_ACCEPT}
+          className={isWeComWebView() ? WECOM_FILE_INPUT_CLASS : "hidden"}
           onChange={(event) => pickAttachments(event.target.files)}
         />
         <ComposerAttach
@@ -803,6 +808,7 @@ const ComposerBody = memo(function Composer({
           disabled={disabled}
           onAttach={() => fileInputRef.current?.click()}
           leading={leading}
+          buttonClassName={isWeComWebView() ? "size-11" : undefined}
         />
         <div
           ref={composerFieldRef}

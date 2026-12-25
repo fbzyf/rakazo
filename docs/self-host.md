@@ -383,7 +383,7 @@ For installation problems or when you cannot open chat, use the server report be
 Attach a diagnostics report to a [self-host issue](https://github.com/elie222/rakazo/issues/new?template=self-host.yml):
 
 ```bash
-docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js
+docker compose -f docker-compose.images.yml exec -T -w /app/apps/api api node --enable-source-maps dist/cli/diagnostics.js
 ```
 
 From a checkout, run this from the repository root instead, with

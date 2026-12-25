@@ -45,6 +45,7 @@ permissions:
 env:
   TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
 
+# This fork has no IncrediBuild runners. GitHub-hosted ubuntu-latest is what actually starts.
 jobs:
   # Pull requests run 4 balanced smoke shards (core user journeys only) to keep CI near two minutes.
   # Nightly runs 6 shards plus the two dedicated heavy jobs (page-browser, pages) across the full suite.

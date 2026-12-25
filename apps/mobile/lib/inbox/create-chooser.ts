@@ -4,7 +4,7 @@ import { msg } from "@lingui/core/macro";
 import { materialIcons } from "../appearance/material-icons";
 import type { InboxSpace } from "./inbox-spaces";
 
-export type CreateAction = "bot" | "group" | "section" | "space";
+export type CreateAction = "bot" | "templates" | "group" | "section" | "space";
 
 export const createMenuItems = [
   {
@@ -12,6 +12,12 @@ export const createMenuItems = [
     label: msg`New bot`,
     sfSymbol: "person.crop.circle.badge.plus",
     materialIcon: "person_add",
+  },
+  {
+    id: "templates",
+    label: msg`Bot templates`,
+    sfSymbol: "doc.on.doc",
+    materialIcon: "article",
   },
   { id: "group", label: msg`New group chat`, sfSymbol: "person.2", materialIcon: "group" },
   {

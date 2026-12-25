@@ -82,6 +82,8 @@ import { socialCallbackProtection } from "./social-callback-protection.js";
 import type { TokenKey } from "./token-storage.js";
 import { encryptStoredOAuthTokens, openIdToken, sealIdToken } from "./token-storage.js";
 import { CODE_SIGN_IN_PATH, SEND_SIGN_IN_CODE_PATH, unprovenAddress } from "./unproven-address.js";
+import type { WecomConfig } from "./wecom.js";
+import { wecomAuth } from "./wecom.js";
 
 export { hashPassword, verifyPassword } from "better-auth/crypto";
 export { agentImportEmail } from "./agent-import-email.js";
@@ -118,6 +120,14 @@ export { referralEmail } from "./referral-email.js";
 export type { SocialAuthConfig } from "./social.js";
 export { publicSignInProviders, socialAuthFromFields } from "./social.js";
 export { unprovenAddressRecord } from "./unproven-address.js";
+export type { WecomConfig } from "./wecom.js";
+export {
+  exchangeWecomAuthorizationCode,
+  rewriteWecomCallbackRequest,
+  WECOM_DEFAULT_AGENT_ID,
+  wecomAuthorizeUrl,
+  wecomConfigFromEnv,
+} from "./wecom.js";
 export { welcomeEmail } from "./welcome-email.js";
 
 export interface AuthEnv {
@@ -130,6 +140,7 @@ export interface AuthEnv {
   oidc?: OidcConfig;
   /** Google and Apple, each present only when its credentials are set. */
   social?: SocialAuthConfig;
+  wecom?: WecomConfig;
   secret: string;
   baseURL: string;
   webOrigin: string;
@@ -531,6 +542,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         env.passwordAuth !== false,
       ),
       identityConfirmation(env.email, emailLocaleOf),
+      wecomAuth(prisma, env),
       ...(discovery ? [discovery.plugin] : []),
       ...(emailCodeSignIn
         ? [

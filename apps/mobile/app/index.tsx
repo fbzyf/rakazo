@@ -592,6 +592,10 @@ function Home({
   const filteredTarget = creationSpace(inbox, me?.spaceId);
   const runCreateAction = useCallback(
     (action: CreateAction, spaceId = filteredTarget) => {
+      if (action === "templates") {
+        router.push("/bot-templates");
+        return;
+      }
       if (action === "section" && Platform.OS === "ios" && spaces.length === 1 && !spaceId)
         return promptCreateSection();
       openCreate({
@@ -602,7 +606,7 @@ function Home({
         },
       });
     },
-    [filteredTarget, me?.botAvatarSet, openCreate, promptCreateSection, spaces.length],
+    [filteredTarget, me?.botAvatarSet, openCreate, promptCreateSection, router, spaces.length],
   );
   const newBot = useCallback(
     (spaceId?: string) => runCreateAction("bot", spaceId),
