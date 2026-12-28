@@ -38,6 +38,8 @@ import { DesktopUpdateController, LAUNCH_CHECK_DELAY_MS, updaterSupport } from "
 import { createBadgeHandler } from "./badge.js";
 import { openBrowserAuth } from "./browser-auth.js";
 import { DOCKER_INSTALL_LINKS, isDesktopSetupLink, runDocker } from "./docker-cli.js";
+import { harmonyDesktopCapabilities, isHarmonyDesktop } from "./harmony.js";
+import { requestHarmonyMicrophone } from "./harmony-permissions.js";
 import { prepareHostComputer } from "./host-computer.js";
 import {
   createDesktopHostScreen,
@@ -153,6 +155,7 @@ const updaterEnvironment = {
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
   disabled: process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
+  harmony: isHarmonyDesktop(),
 };
 /** Created once the app's language is known, so its first message is in it. */
 let desktopUpdater: DesktopUpdateController;
@@ -306,14 +309,23 @@ async function defaultSessionHasOriginData(origin: string): Promise<boolean> {
   }
 }
 
+function desktopChromePlatform() {
+  return isHarmonyDesktop() ? "ohos" : process.platform;
+}
+
+function harmonyPreloadArguments() {
+  return isHarmonyDesktop() ? ["--rakazo-harmony"] : [];
+}
+
 function createWindow(url: string, partition: string | null) {
   markOnce("rk:main:window-create-start");
   const icon = developmentIcon();
   const win = new BrowserWindow({
-    ...browserWindowOptions(process.platform, screen.getPrimaryDisplay().workAreaSize),
+    ...browserWindowOptions(desktopChromePlatform(), screen.getPrimaryDisplay().workAreaSize),
     ...(icon ? { icon } : {}),
     webPreferences: {
       preload: path.join(import.meta.dirname, "preload.cjs"),
+      additionalArguments: harmonyPreloadArguments(),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -614,10 +626,11 @@ function oauthPopupWindowOptions(partition: string | null) {
 function createSetupWindow() {
   const icon = developmentIcon();
   const win = new BrowserWindow({
-    ...setupWindowOptions(process.platform, screen.getPrimaryDisplay().workAreaSize),
+    ...setupWindowOptions(desktopChromePlatform(), screen.getPrimaryDisplay().workAreaSize),
     ...(icon ? { icon } : {}),
     webPreferences: {
       preload: path.join(import.meta.dirname, "setup-preload.cjs"),
+      additionalArguments: harmonyPreloadArguments(),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -1365,12 +1378,23 @@ app.whenReady().then(async () => {
       ? (update) => verifyDownloadedLinuxUpdate(update, (url, signal) => net.fetch(url, { signal }))
       : undefined,
   );
+  const harmony = harmonyDesktopCapabilities();
+  if (isHarmonyDesktop()) {
+    const request = (
+      systemPreferences as typeof systemPreferences & {
+        requestSystemPermission?: (name: string) => Promise<boolean>;
+      }
+    ).requestSystemPermission;
+    void requestHarmonyMicrophone(
+      typeof request === "function" ? (name) => request.call(systemPreferences, name) : undefined,
+    );
+  }
   try {
-    hostComputer = await prepareHostComputer(userDataDir);
+    if (harmony.hostComputer) hostComputer = await prepareHostComputer(userDataDir);
   } catch {
     /* Local access fails closed; Docker remains available. */
   }
-  const screenDriver = screenDriverRelease(process.platform);
+  const screenDriver = harmony.hostComputer ? screenDriverRelease(process.platform) : undefined;
   hostScreen =
     screenDriver &&
     createDesktopHostScreen({
@@ -1399,30 +1423,37 @@ app.whenReady().then(async () => {
         return { png: fitted.toPNG(), ...fitted.getSize() };
       },
     });
-  userDevices = createUserDeviceAccess({
-    userDataDir,
-    cipher: deviceTokenCipher(),
-    device: async () => ({
-      name: await deviceName(),
-      platform:
-        process.platform === "win32" || process.platform === "linux" ? process.platform : "darwin",
-    }),
-    confirm: (host) => confirmRemoteComputerAccess(host),
-    // The app window's session carries the sign-in for that server; the token never reaches it.
-    fetch: (url, init) =>
-      (mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.session : net).fetch(url, {
-        ...init,
-        bypassCustomProtocolHandlers: true,
+  if (harmony.hostComputer) {
+    userDevices = createUserDeviceAccess({
+      userDataDir,
+      cipher: deviceTokenCipher(),
+      device: async () => ({
+        name: await deviceName(),
+        platform:
+          process.platform === "win32" || process.platform === "linux"
+            ? process.platform
+            : "darwin",
       }),
-    connect: (origin, token, events) =>
-      startUserDeviceClient({
-        serverUrl: origin,
-        token,
-        root: path.join(userDataDir, "computers"),
-        screen: hostScreen,
-        ...events,
-      }),
-  });
+      confirm: (host) => confirmRemoteComputerAccess(host),
+      // The app window's session carries the sign-in for that server; the token never reaches it.
+      fetch: (url, init) =>
+        (mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.session : net).fetch(
+          url,
+          {
+            ...init,
+            bypassCustomProtocolHandlers: true,
+          },
+        ),
+      connect: (origin, token, events) =>
+        startUserDeviceClient({
+          serverUrl: origin,
+          token,
+          root: path.join(userDataDir, "computers"),
+          screen: hostScreen,
+          ...events,
+        }),
+    });
+  }
   localStack = new LocalStackController({
     hostComputer: hostComputer?.connection,
     platform: process.platform,
@@ -1678,7 +1709,9 @@ app.whenReady().then(async () => {
     const previousSetup = currentSetup;
     const previousUrl = currentTargetUrl;
     try {
-      const setup = parseSetupInput(payload);
+      const setup = parseSetupInput(payload, {
+        allowLocalStack: harmonyDesktopCapabilities().localStack,
+      });
       if (setup === null) {
         return {
           ok: false,
@@ -1770,6 +1803,7 @@ app.whenReady().then(async () => {
   );
   ipcMain.handle("desktop.setup.stack.start", (event) => {
     if (!fromSetupWindow(event)) return null;
+    if (!harmonyDesktopCapabilities().localStack) return localStack.state();
     // Respond right away; the setup window polls `stack.state` until a terminal phase.
     void localStack.start();
     return localStack.state();

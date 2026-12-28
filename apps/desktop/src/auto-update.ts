@@ -12,9 +12,14 @@ export interface UpdaterEnvironment {
   packaged: boolean;
   version: string;
   disabled?: boolean;
+  /** HarmonyOS installs a new HAP; the GitHub Electron feed cannot update it. */
+  harmony?: boolean;
 }
 
 export function updaterSupport(env: UpdaterEnvironment): { supported: boolean; reason: string } {
+  if (env.harmony === true) {
+    return { supported: false, reason: t("Automatic updates are turned off for this install.") };
+  }
   if (env.disabled === true) {
     return { supported: false, reason: t("Automatic updates are turned off for this install.") };
   }

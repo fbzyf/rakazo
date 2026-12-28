@@ -27,6 +27,7 @@ const setupBody = readFileSync(path.join(srcDir, "setup.html"), "utf8").match(
   /<body>([\s\S]*)<\/body>/,
 )?.[1];
 const setupScript = readFileSync(path.join(srcDir, "setup.js"), "utf8");
+const setupCss = readFileSync(path.join(srcDir, "setup.css"), "utf8");
 
 interface Deferred<T> {
   promise: Promise<T>;
@@ -91,7 +92,11 @@ interface Harness {
   resolveSave: (result: DesktopSetupResult) => void;
 }
 
-function mount(saved: DesktopSetup | null, locale = ENGLISH): Harness {
+function mount(
+  saved: DesktopSetup | null,
+  locale = ENGLISH,
+  extras: Partial<RakazoSetup> = {},
+): Harness {
   document.body.innerHTML = setupBody ?? "";
   const checkCalls: Array<Deferred<DesktopReachability>> = [];
   const startResult = deferred<DesktopLocalStackState>();
@@ -102,7 +107,8 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH): Harness {
   const saveCalls: Array<Deferred<DesktopSetupResult>> = [];
 
   const bridge: RakazoSetup = {
-    platform: "linux",
+    platform: extras.platform ?? "linux",
+    harmony: extras.harmony,
     locale,
     state: () => {
       const call = deferred<DesktopSetupState>();
@@ -175,6 +181,26 @@ describe("setup", () => {
   afterEach(() => {
     document.body.innerHTML = "";
     delete (window as { rakazoSetup?: RakazoSetup }).rakazoSetup;
+    delete document.documentElement.dataset.harmony;
+    delete document.documentElement.dataset.platform;
+  });
+
+  it("hides the local computer choice on HarmonyOS and never starts Docker", async () => {
+    const style = document.createElement("style");
+    style.textContent = setupCss;
+    document.head.append(style);
+    const ui = mount(null, ENGLISH, { platform: "ohos", harmony: true });
+    await flush();
+    expect(document.documentElement.dataset.harmony).toBe("");
+    const localChoice = document.querySelector(".choice-local");
+    expect(localChoice).not.toBeNull();
+    expect(getComputedStyle(localChoice as Element).display).toBe("none");
+    selectMode("new");
+    submitForm();
+    await flush();
+    expect(ui.saves).toEqual([]);
+    expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
+    style.remove();
   });
 
   it("keeps an address edited while the connection check is pending", async () => {

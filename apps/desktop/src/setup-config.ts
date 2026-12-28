@@ -79,11 +79,15 @@ export function maySendDesktopStackToken(serverUrl: string): boolean {
 }
 
 /** Validates an untrusted value (saved file or IPC payload) into a usable setup. */
-export function parseSetupInput(value: unknown): DesktopSetup | null {
+export function parseSetupInput(
+  value: unknown,
+  options: { allowLocalStack?: boolean } = {},
+): DesktopSetup | null {
   if (typeof value !== "object" || value === null) return null;
 
   const { mode, serverUrl, headers } = value as Record<string, unknown>;
   if (mode !== "new" && mode !== "existing") return null;
+  if (mode === "new" && options.allowLocalStack === false) return null;
   if (typeof serverUrl !== "string") return null;
 
   const normalized = normalizeServerUrl(serverUrl);
@@ -110,9 +114,12 @@ export function serverHeadersFor(url: string, setup: DesktopSetup | null): Recor
   }
 }
 
-export function parseStoredSetup(raw: string): DesktopSetup | null {
+export function parseStoredSetup(
+  raw: string,
+  options: { allowLocalStack?: boolean } = {},
+): DesktopSetup | null {
   try {
-    return parseSetupInput(JSON.parse(raw));
+    return parseSetupInput(JSON.parse(raw), options);
   } catch {
     return null;
   }

@@ -44,6 +44,10 @@ html[data-platform="darwin"] .titlebar {
   padding-left: 88px;
 }
 
+html[data-harmony] .choice-local {
+  display: none;
+}
+
 .titlebar-name {
   font-size: 12px;
   letter-spacing: 0.08em;

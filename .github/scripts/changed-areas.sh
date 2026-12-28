@@ -35,7 +35,7 @@ while IFS= read -r file; do
       native=true
       compose=true
       ;;
-    apps/desktop/* | scripts/pnpm*.mjs | packages/adapter-kit/* | packages/core/src/node/* | \
+    apps/desktop/* | apps/desktop-harmony/* | scripts/pnpm*.mjs | packages/adapter-kit/* | packages/core/src/node/* | \
       packages/adapters/src/*computer* | packages/adapters/src/*desktop* | \
       packages/adapters/src/*sandbox* | packages/adapters/src/*host-* | \
       packages/adapters/src/home* | packages/adapters/src/native-shell* | \
@@ -48,7 +48,7 @@ while IFS= read -r file; do
     apps/*/package.json | packages/*/package.json) ;;
     .agents/* | .claude/* | apps/mobile/*) continue ;;
     apps/www/* | docs/*) web=true; continue ;;
-    apps/web/* | apps/desktop/* | packages/ui-web/* | packages/chat-ui/*)
+    apps/web/* | apps/desktop/* | apps/desktop-harmony/* | packages/ui-web/* | packages/chat-ui/*)
       web=true
       e2e=true
       continue

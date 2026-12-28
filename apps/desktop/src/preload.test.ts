@@ -8,6 +8,7 @@ function runPreload(
   file: string,
   ipc: { invoke?: unknown; on?: unknown; off?: unknown; sendSync?: unknown } = {},
   platform = "linux",
+  argv: string[] = [],
 ) {
   const invoke =
     (ipc.invoke as ReturnType<typeof vi.fn>) ?? vi.fn(async (channel: string) => ({ channel }));
@@ -18,7 +19,7 @@ function runPreload(
   const source = readFileSync(path.join(import.meta.dirname, file), "utf8");
 
   vm.runInNewContext(source, {
-    process: { platform },
+    process: { platform, env: {}, argv },
     require(moduleName: string) {
       if (moduleName !== "electron") throw new Error(`Unexpected preload import: ${moduleName}`);
       return { contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke, on, off, sendSync } };
@@ -29,14 +30,32 @@ function runPreload(
 }
 
 describe("desktop preload bridge", () => {
-  it.each(["win32", "darwin", "linux"])(
-    "advertises native framing only on Windows (%s)",
+  it.each(["win32", "darwin", "linux", "ohos", "openharmony"])(
+    "advertises native framing on Windows and HarmonyOS (%s)",
     (platform) => {
       const { exposeInMainWorld } = runPreload("preload.cjs", {}, platform);
       const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
-      expect(bridge.nativeWindowFrame).toBe(platform === "win32");
+      expect(bridge.nativeWindowFrame).toBe(
+        platform === "win32" || platform === "ohos" || platform === "openharmony",
+      );
     },
   );
+
+  it("omits host-computer bridges on HarmonyOS", () => {
+    const { exposeInMainWorld } = runPreload("preload.cjs", {}, "ohos");
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    expect(bridge.computer).toBeUndefined();
+    expect(bridge.device).toBeUndefined();
+    expect(bridge.window).toBeDefined();
+    expect(bridge.oauth).toBeDefined();
+  });
+
+  it("treats the HarmonyOS preload flag as Harmony even when the platform string is Linux", () => {
+    const { exposeInMainWorld } = runPreload("preload.cjs", {}, "linux", ["--rakazo-harmony"]);
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    expect(bridge.nativeWindowFrame).toBe(true);
+    expect(bridge.computer).toBeUndefined();
+  });
 
   it("exposes the scoped desktop bridges", async () => {
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs");
@@ -212,7 +231,9 @@ describe("setup preload bridge", () => {
     const [globalName, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoSetup];
     expect(globalName).toBe("rakazoSetup");
     expect(bridge.platform).toBe("linux");
+    expect(bridge.harmony).toBe(false);
     expect(Object.keys(bridge).sort()).toEqual([
+      "harmony",
       "locale",
       "openLink",
       "platform",
@@ -263,5 +284,17 @@ describe("setup preload bridge", () => {
       RakazoSetup,
     ];
     expect(refused.locale).toEqual({ lang: "en", dir: "ltr", messages: {} });
+  });
+
+  it("marks HarmonyOS so setup can hide the local stack", () => {
+    const [, bridge] = runPreload("setup-preload.cjs", {}, "openharmony").exposeInMainWorld.mock
+      .calls[0] as [string, RakazoSetup];
+    expect(bridge.harmony).toBe(true);
+  });
+
+  it("marks HarmonyOS from the preload flag when the platform string is unchanged", () => {
+    const [, bridge] = runPreload("setup-preload.cjs", {}, "linux", ["--rakazo-harmony"])
+      .exposeInMainWorld.mock.calls[0] as [string, RakazoSetup];
+    expect(bridge.harmony).toBe(true);
   });
 });

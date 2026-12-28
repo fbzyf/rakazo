@@ -1,6 +1,9 @@
 (() => {
   const bridge = window.rakazoSetup;
   document.documentElement.dataset.platform = bridge?.platform ?? "browser";
+  const harmonyDesktop =
+    bridge?.harmony === true || /^(ohos|openharmony)$/i.test(bridge?.platform ?? "");
+  if (harmonyDesktop) document.documentElement.dataset.harmony = "";
   const messages = bridge?.locale?.messages ?? {};
 
   /** Core's `translate`, which this plain page cannot import: English-keyed, `{name}` placeholders. */
@@ -407,7 +410,9 @@
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const mode = selectedMode();
-    if (mode === "new") void runStack();
+    if (mode === "new") {
+      if (!harmonyDesktop) void runStack();
+    }
     // Cloud is an existing server at a fixed address.
     else if (mode === "cloud") void save("existing", cloudUrl);
     else {
@@ -447,7 +452,12 @@
       cloudUrl = state.cloudUrl;
       if (state.saved !== null) {
         const savedCloud = state.saved.mode === "existing" && state.saved.serverUrl === cloudUrl;
-        const mode = savedCloud ? "cloud" : state.saved.mode;
+        const mode =
+          harmonyDesktop && state.saved.mode === "new"
+            ? "existing"
+            : savedCloud
+              ? "cloud"
+              : state.saved.mode;
         const modeInput = document.querySelector(`input[name="mode"][value="${mode}"]`);
         if (modeInput !== null) modeInput.checked = true;
         if (mode === "existing") serverUrl.value = state.saved.serverUrl;
@@ -460,7 +470,7 @@
       }
       // A relaunch with the stack down starts it before this window opens; show that
       // attempt instead of the saved mode, and follow it while it is still running.
-      const stack = await bridge.stack.state();
+      const stack = harmonyDesktop ? null : await bridge.stack.state();
       const attached = stack !== null && stack.phase !== "idle";
       if (attached) document.getElementById("mode-new").checked = true;
       syncPanels();

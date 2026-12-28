@@ -3,6 +3,7 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { DesktopSetup } from "@rakazo/contracts";
+import { isHarmonyDesktop, setupAllowedOnHarmony } from "./harmony.js";
 import { parseStoredSetup, SETUP_FILE_NAME, serializeSetup } from "./setup-config.js";
 
 const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0;
@@ -17,7 +18,7 @@ export function setupFilePath(userDataDir: string): string {
 export async function readSetup(userDataDir: string): Promise<DesktopSetup | null> {
   const raw = await readPrivateFile(setupFilePath(userDataDir), MAX_SETUP_BYTES);
   if (raw === null) return null;
-  return parseStoredSetup(raw);
+  return setupAllowedOnHarmony(parseStoredSetup(raw, { allowLocalStack: !isHarmonyDesktop() }));
 }
 
 /** Reads a bounded regular file without accepting a final symlink. */

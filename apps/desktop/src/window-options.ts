@@ -9,8 +9,9 @@ export function warmWindowTtlMs(value: string | undefined) {
     : DEFAULT_WARM_WINDOW_TTL_MS;
 }
 
-function windowChrome(platform: NodeJS.Platform) {
+function windowChrome(platform: string) {
   const mac = platform === "darwin";
+  const harmony = platform === "ohos" || platform === "openharmony";
   return {
     // Keep in sync with webDarkTokens.background from @rakazo/ui-tokens (asserted in tests).
     // Do not import that package here: desktop packs compiled JS only and ui-tokens is a
@@ -18,7 +19,9 @@ function windowChrome(platform: NodeJS.Platform) {
     backgroundColor: "#0A0A0A",
     show: true,
     autoHideMenuBar: true,
-    frame: mac || platform === "win32",
+    // HarmonyOS PC draws its own window controls; a frameless Linux-style window
+    // would leave the in-app buttons with nothing reliable to talk to.
+    frame: mac || platform === "win32" || harmony,
     titleBarStyle: mac ? ("hiddenInset" as const) : undefined,
     trafficLightPosition: mac ? { x: 16, y: 16 } : undefined,
   };
@@ -27,7 +30,7 @@ function windowChrome(platform: NodeJS.Platform) {
 type WorkArea = { width: number; height: number };
 
 /** Opens as a window inside the screen's work area rather than filling it. */
-export function browserWindowOptions(platform: NodeJS.Platform, workArea: WorkArea) {
+export function browserWindowOptions(platform: string, workArea: WorkArea) {
   return {
     width: Math.min(1280, Math.round(workArea.width * 0.8)),
     height: Math.min(840, Math.round(workArea.height * 0.85)),
@@ -39,12 +42,12 @@ export function browserWindowOptions(platform: NodeJS.Platform, workArea: WorkAr
  * Unpackaged (dev) launches set the dock/taskbar icon by hand. macOS draws the file as-is,
  * so it needs the squircle-with-margins asset; packaged builds already use icon.icns.
  */
-export function developmentIconFile(platform: NodeJS.Platform) {
+export function developmentIconFile(platform: string) {
   return platform === "darwin" ? "icon-macos.png" : "icon.png";
 }
 
 /** The first-run setup window is smaller and keeps the same platform chrome. */
-export function setupWindowOptions(platform: NodeJS.Platform, workArea: WorkArea) {
+export function setupWindowOptions(platform: string, workArea: WorkArea) {
   const width = Math.min(720, workArea.width);
   const height = Math.min(700, workArea.height);
   return {

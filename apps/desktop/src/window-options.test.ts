@@ -33,6 +33,12 @@ describe("desktop window chrome", () => {
     expect(opts.frame).toBe(false);
     expect(opts.titleBarStyle).toBeUndefined();
   });
+
+  it.each(["ohos", "openharmony"])("uses the native HarmonyOS frame (%s)", (platform) => {
+    const opts = browserWindowOptions(platform, laptop);
+    expect(opts.frame).toBe(true);
+    expect(opts.titleBarStyle).toBeUndefined();
+  });
 });
 
 describe("app window size", () => {

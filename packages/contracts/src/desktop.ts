@@ -229,6 +229,8 @@ export type DesktopSetupLink = "docker-desktop" | "orbstack" | "docker-engine";
 export interface RakazoSetup {
   /** Used only to reserve space for native window controls in the local setup UI. */
   platform: string;
+  /** HarmonyOS cannot run the app-managed local stack; setup hides that choice. */
+  harmony?: boolean;
   /** The page's language and its translations, keyed by the English text; empty for English. */
   locale: { lang: string; dir: "ltr" | "rtl"; messages: Readonly<Record<string, string>> };
   state: () => Promise<DesktopSetupState>;
