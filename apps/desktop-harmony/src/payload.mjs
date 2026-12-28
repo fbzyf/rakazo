@@ -33,7 +33,7 @@ export const HARMONY_RUNTIME_STUBS = {
 export function harmonyAppPackage(version) {
   return {
     name: "rakazo",
-    productName: "Rakazo",
+    productName: "linpo",
     version,
     type: "module",
     main: HARMONY_APP_MAIN,

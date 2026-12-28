@@ -18,7 +18,7 @@ describe("HarmonyOS Electron payload", () => {
   it("boots through the HarmonyOS entry and pins the desktop version", () => {
     expect(harmonyAppPackage("0.8.0")).toEqual({
       name: "rakazo",
-      productName: "Rakazo",
+      productName: "linpo",
       version: "0.8.0",
       type: "module",
       main: "bootstrap.mjs",
