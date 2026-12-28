@@ -145,6 +145,18 @@ describe("saved setup", () => {
       serverUrl: RAKAZO_CLOUD_URL,
     });
     expect(parseSetupInput({ mode: "new", serverUrl: RAKAZO_CLOUD_URL })).toBeNull();
+    expect(
+      parseSetupInput(
+        { mode: "new", serverUrl: "http://127.0.0.1:5173" },
+        { allowLocalStack: false },
+      ),
+    ).toBeNull();
+    expect(
+      parseSetupInput(
+        { mode: "existing", serverUrl: "https://rakazo.example.com" },
+        { allowLocalStack: false },
+      ),
+    ).toEqual({ mode: "existing", serverUrl: "https://rakazo.example.com" });
     expect(servesBundledRenderer(RAKAZO_CLOUD_URL, false)).toBe(false);
   });
 });

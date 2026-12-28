@@ -39,6 +39,8 @@ Git 上对应关系：
 - `packages/adapters/src/design-crm-tools.ts`、`packages/adapters/src/run-tools-design-crm.ts` 和测试
 - `packages/db/prisma/migrations/20261022120000_wecom_user_binding/`
 - 本说明和 `scripts/fork-upgrade-*.sh`
+- `apps/desktop-harmony/` 和 `docs/harmony-desktop.md`（鸿蒙电脑桌面客户端）
+- `apps/desktop/src/harmony.ts` 和对应测试
 
 官方 `v0.8.0` 已经带了侧边栏会话缓存和 Excel 附件，对应的旧自有提交不要再拣。
 
@@ -52,6 +54,8 @@ Git 上对应关系：
 - `packages/core/src/attachments.ts`、`packages/contracts/src/attachments.ts`
 - `packages/db/prisma/schema.prisma`
 - `.env.example`、各语言 `messages.po`
+- `apps/desktop/src/main.ts`、`preload.cjs`、`setup-preload.cjs`、`setup.js`、`setup.html`、`setup.css`、`setup-config.ts`、`setup-store.ts`、`window-options.ts`、`auto-update.ts`（鸿蒙电脑上关掉本机 Docker、操控这台电脑和自动更新）
+- `packages/contracts/src/desktop.ts`
 
 解决冲突的原则：官方新逻辑留下，再把我们的接入口接回去（企业微信按钮、CRM 工具注册）。不要为了省事把官方整段新代码删掉。
 

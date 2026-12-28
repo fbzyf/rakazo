@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Rakazo desktop"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Rakazo desktop"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Rakazo"
+    },
+    {
+      "name": "microphone_reason",
+      "value": "Used for dictation and voice calls with your bots."
+    }
+  ]
+}

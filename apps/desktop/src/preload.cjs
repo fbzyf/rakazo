@@ -1,5 +1,14 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+function harmonyDesktop() {
+  return (
+    process.platform === "ohos" ||
+    process.platform === "openharmony" ||
+    process.env.RAKAZO_HARMONY === "1" ||
+    (Array.isArray(process.argv) && process.argv.includes("--rakazo-harmony"))
+  );
+}
+
 /** Listen for a main-process signal without handing the IPC event to the renderer. */
 function subscribe(channel) {
   return (listener) => {
@@ -9,24 +18,30 @@ function subscribe(channel) {
   };
 }
 
+const harmony = harmonyDesktop();
+
 contextBridge.exposeInMainWorld("rakazoDesktop", {
   platform: process.platform,
-  nativeWindowFrame: process.platform === "win32",
+  nativeWindowFrame: process.platform === "win32" || harmony,
   badge: {
     set: (count) => ipcRenderer.invoke("desktop.badge.set", count),
   },
-  computer: {
-    managesHostChoice: true,
-    requestAccess: () => ipcRenderer.invoke("desktop.computer.requestAccess"),
-    revokeAccess: () => ipcRenderer.invoke("desktop.computer.revokeAccess"),
-    onConfigure: subscribe("desktop.computer.configure"),
-  },
+  ...(harmony
+    ? {}
+    : {
+        computer: {
+          managesHostChoice: true,
+          requestAccess: () => ipcRenderer.invoke("desktop.computer.requestAccess"),
+          revokeAccess: () => ipcRenderer.invoke("desktop.computer.revokeAccess"),
+          onConfigure: subscribe("desktop.computer.configure"),
+        },
+        device: {
+          state: () => ipcRenderer.invoke("desktop.device.state"),
+          setAllowed: (allowed) => ipcRenderer.invoke("desktop.device.setAllowed", allowed),
+        },
+      }),
   settings: {
     onOpen: subscribe("desktop.settings.open"),
-  },
-  device: {
-    state: () => ipcRenderer.invoke("desktop.device.state"),
-    setAllowed: (allowed) => ipcRenderer.invoke("desktop.device.setAllowed", allowed),
   },
   locale: {
     set: (locale) => ipcRenderer.invoke("desktop.locale.set", locale),
