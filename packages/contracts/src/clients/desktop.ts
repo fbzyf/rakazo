@@ -493,6 +493,8 @@ export interface RakazoSetup {
   platform: string;
   /** False where the app cannot run its own server, so setup offers only a remote one. */
   thisComputer: boolean;
+  /** HarmonyOS cannot run the app-managed local stack; setup hides that choice. */
+  harmony?: boolean;
   /** The page's language and its translations, keyed by the English text; empty for English. */
   locale: { lang: string; dir: "ltr" | "rtl"; messages: Readonly<Record<string, string>> };
   state: () => Promise<DesktopSetupState>;

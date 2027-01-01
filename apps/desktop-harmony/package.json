@@ -1,0 +1,13 @@
+{
+  "name": "@rakazo/desktop-harmony",
+  "private": true,
+  "type": "module",
+  "version": "0.8.0",
+  "scripts": {
+    "build": "node scripts/pack.mjs",
+    "pack:app": "node scripts/pack.mjs",
+    "assemble": "node scripts/assemble-hap.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "vitest run --root ../.. apps/desktop-harmony/src apps/desktop-harmony/scripts"
+  }
+}

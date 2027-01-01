@@ -21,6 +21,7 @@ import {
   CONNECT_CREDENTIAL_PROXY,
   connectCredentialProxyTool,
 } from "../../credential-proxy/credential-proxy.tool-definition.js";
+import { isDesignCrmVisitToolName } from "../../design-crm-tools.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
 import { READ_MEETING_TRANSCRIPT } from "../../meetings/meeting-chat.tool-definition.js";
 import { selectMemoryTools } from "../../memory/memory-tools.js";
@@ -285,6 +286,8 @@ export function selectBuiltinToolsForRun(options: {
   paidServicesEnabled?: boolean;
   /** The name of the deployment's credential proxy, when it has one. */
   credentialProxy?: string;
+  /** Offer Design CRM visit tools only on 客服助手. */
+  designCrmVisitEnabled?: boolean;
   messagingChannelRun: boolean;
   /** Non-owner access granted by the room's policy ("channel" by default). */
   teamChatAccess?: TeamChatAccess;
@@ -413,6 +416,7 @@ export function selectBuiltinToolsForRun(options: {
       (!options.privateChat || !PRIVATE_CHAT_HIDDEN_TOOLS.has(tool.name)) &&
       (options.privateChat || tool.name !== "suggest_team_learning") &&
       (options.calendarEnabled || tool.name !== "workspace_calendar") &&
+      (options.designCrmVisitEnabled || !isDesignCrmVisitToolName(tool.name)) &&
       (!isBackgroundRunTrigger(options.trigger) || !BACKGROUND_DROPPED_TOOL_NAMES.has(tool.name)) &&
       (options.voiceCall || tool.name !== "end_call") &&
       (emailMailbox || !EMAIL_INBOX_TOOL_NAMES.has(tool.name)) &&

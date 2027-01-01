@@ -261,6 +261,7 @@ class ChangedAreasTests(unittest.TestCase):
             ("packages/ui-web/src/button.tsx", expect(*EVERY_BROWSER_AREA)),
             ("packages/chat-ui/src/thread.tsx", expect("web", "e2e")),
             ("apps/desktop/src/main/main.ts", expect("web", *DESKTOP_NATIVE, "desktop_smoke")),
+            ("apps/desktop-harmony/src/bootstrap.mjs", expect("web", *DESKTOP_NATIVE, "desktop_smoke")),
             ("apps/web/package.json", expect(*PRODUCT, "all_packages")),
             ("packages/ui-tokens/src/tokens.ts", expect(*EVERY_BROWSER_AREA, "desktop_smoke")),
         ]

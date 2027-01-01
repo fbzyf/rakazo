@@ -58,6 +58,7 @@ import {
   assertCanRestoreLockedBot,
   botAsSeenBy,
   botProfileLabelsChanged,
+  ComputerLimitError,
   commitBotUpdate,
   conversationModeOf,
   deploymentModelChangesScope,
@@ -70,6 +71,7 @@ import {
   runAsSystem,
   setBotAccess,
   setBotNotifyFor,
+  SpaceDeletionInProgressError,
   settingsTarget,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";

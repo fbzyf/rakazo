@@ -98,6 +98,8 @@ import {
   stackExists,
   writeStackChoice,
 } from "./this-computer/docker-move.js";
+import { requestHarmonyMicrophone } from "../harmony-permissions.js";
+import { harmonyDesktopCapabilities, isHarmonyDesktop } from "../harmony.js";
 import { prepareHostComputer } from "./this-computer/host-computer.js";
 import type { ScreenPermissionApi } from "./this-computer/host-screen.js";
 import { desktopScreenFactory } from "./this-computer/host-screen.js";
@@ -187,6 +189,7 @@ const updaterEnvironment = {
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
   disabled: process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
+  harmony: isHarmonyDesktop(),
   installOnQuit: process.platform !== "win32",
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
@@ -699,7 +702,18 @@ app.whenReady().then(async () => {
     },
   });
   hostScreen = createScreen(path.join(userDataDir, "screen-driver", "home"));
-  windowDevices = createWindowDevices({
+  const harmony = harmonyDesktopCapabilities();
+  if (isHarmonyDesktop()) {
+    const request = (
+      systemPreferences as typeof systemPreferences & {
+        requestSystemPermission?: (name: string) => Promise<boolean>;
+      }
+    ).requestSystemPermission;
+    void requestHarmonyMicrophone(
+      typeof request === "function" ? (name) => request.call(systemPreferences, name) : undefined,
+    );
+  }
+  if (harmony.hostComputer) windowDevices = createWindowDevices({
     isActive: () => !isSetupSaveInProgress(),
     userDataDir,
     cipher: deviceTokenCipher(),
@@ -722,6 +736,7 @@ app.whenReady().then(async () => {
       });
     },
   });
+  }
   ({ setup: desktop.currentSetup, servers: desktop.savedServers } =
     await readSavedSetup(userDataDir));
   const userStackDir = stackDir(userDataDir);
@@ -817,10 +832,12 @@ app.whenReady().then(async () => {
     const bundle = selected === "native" ? serverBundle : null;
     const moving = bundle !== null && moveAccepted(await stackFacts());
     // The stack can still run with local computer access disabled.
-    desktop.hostComputer = await bestEffort(
-      "start the desktop computer bridge",
-      prepareHostComputer(userDataDir, bundle === null ? "docker" : "native", hostScreen),
-    );
+    if (harmonyDesktopCapabilities().hostComputer) {
+      desktop.hostComputer = await bestEffort(
+        "start the desktop computer bridge",
+        prepareHostComputer(userDataDir, bundle === null ? "docker" : "native", hostScreen),
+      );
+    }
     desktop.localStack = bundle === null ? dockerStack() : nativeStack(bundle, moving);
     prefetchForUpdate(desktop.localStack, desktop.desktopUpdater.state());
   };

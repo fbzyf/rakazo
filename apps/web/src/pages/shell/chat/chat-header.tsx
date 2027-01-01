@@ -16,6 +16,7 @@ import { AvatarDownloadMenu } from "../bots/avatar-download-menu";
 import { InviteDialog } from "../organization-dialogs";
 import { ChatCartButton } from "./chat-cart";
 import { MessagePinsMenu } from "./message-pins";
+import { isWeComWebView } from "../../../lib/wecom-webview";
 
 const MeetingsDialog = lazyOverlay(() =>
   import("../meetings/meetings-dialog").then((module) => module.default),
@@ -58,7 +59,7 @@ export function ChatHeader({
           data-navigation-trigger=""
           aria-label={onBack ? t`Back` : t`Open navigation`}
           onClick={onBack ?? onOpenNavigation}
-          className={onBack ? "app-no-drag" : "app-no-drag md:hidden"}
+          className={`${onBack ? "app-no-drag" : "app-no-drag md:hidden"} ${isWeComWebView() ? "size-11" : ""}`}
         >
           {onBack ? (
             <ArrowLeft className="size-4" />

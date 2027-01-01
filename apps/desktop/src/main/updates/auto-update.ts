@@ -25,12 +25,17 @@ interface UpdaterEnvironment {
    * it quits instead of leaving that to the native updater, so it can skip a stale download.
    */
   installedVersion?: () => string | null;
+  /** HarmonyOS installs a new HAP; the GitHub Electron feed cannot update it. */
+  harmony?: boolean;
 }
 
 /** Long enough for Squirrel.Mac to stage a local download, short enough that quitting never hangs. */
 export const INSTALL_BEFORE_QUIT_TIMEOUT_MS = 30_000;
 
 export function updaterSupport(env: UpdaterEnvironment): { supported: boolean; reason: string } {
+  if (env.harmony === true) {
+    return { supported: false, reason: t("Automatic updates are turned off for this install.") };
+  }
   if (env.disabled === true) {
     return { supported: false, reason: t("Automatic updates are turned off for this install.") };
   }

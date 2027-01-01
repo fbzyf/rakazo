@@ -151,7 +151,13 @@ it("wires the compact header items to their actions", () => {
   for (const item of create?.menu?.items ?? []) item.onPress();
   expect(home.push.mock.calls).toEqual([["/search"]]);
   expect(toggleActivityMode).toHaveBeenCalledOnce();
-  expect(runCreateAction.mock.calls).toEqual([["bot"], ["group"], ["section"], ["space"]]);
+  expect(runCreateAction.mock.calls).toEqual([
+    ["bot"],
+    ["templates"],
+    ["group"],
+    ["section"],
+    ["space"],
+  ]);
 });
 
 it("shows a translated, safe-area-centred placeholder only in the split pane", () => {

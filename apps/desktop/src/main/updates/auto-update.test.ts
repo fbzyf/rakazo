@@ -59,6 +59,7 @@ describe("updaterSupport", () => {
     expect(updaterSupport(packaged).supported).toBe(true);
     expect(updaterSupport({ packaged: false, version: "0.1.0" }).supported).toBe(false);
     expect(updaterSupport({ ...packaged, disabled: true }).supported).toBe(false);
+    expect(updaterSupport({ ...packaged, harmony: true }).supported).toBe(false);
   });
 
   it("starts unsupported builds in a state that explains itself", () => {

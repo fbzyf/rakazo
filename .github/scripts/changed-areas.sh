@@ -168,7 +168,7 @@ while IFS= read -r file; do
       native=true
       desktop_smoke=true
       ;;
-    apps/desktop/*)
+    apps/desktop/* | apps/desktop-harmony/*)
       native=true
       windows_package=true
       desktop_smoke=true
@@ -249,7 +249,7 @@ while IFS= read -r file; do
       continue
       ;;
     # Electron-only code, CLI packaging, and non-English catalogs still run builds but skip English browser smoke.
-    apps/desktop/* | apps/cli/* | packages/i18n/locales/* | apps/worker/* | infra/compose/* | scripts/feature-map/*)
+    apps/desktop/* | apps/desktop-harmony/* | apps/cli/* | packages/i18n/locales/* | apps/worker/* | infra/compose/* | scripts/feature-map/*)
       web=true
       continue
       ;;

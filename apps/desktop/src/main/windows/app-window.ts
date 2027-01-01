@@ -12,6 +12,7 @@ import {
   mcpOAuthCallbackFrom,
   oauthCallbackFrom,
 } from "../auth/oauth-callback.js";
+import { isHarmonyDesktop } from "../../harmony.js";
 import { appWindowTargets, desktop } from "../desktop-state.js";
 import { t, withDetail } from "../i18n.js";
 import { handleIpc } from "../ipc/ipc.js";
@@ -526,6 +527,7 @@ export function createWindow(
     ...(miniChatBinary() ? ["--rakazo-mini-chat"] : []),
     ...(pageAppsSupported() ? [PAGE_APPS_ARGUMENT] : []),
     ...(ssoBrowserSupported() ? [SSO_BROWSER_ARGUMENT] : []),
+    ...(isHarmonyDesktop() ? ["--rakazo-harmony"] : []),
   ];
   const win = new BrowserWindow({
     ...browserWindowOptions(process.platform, screen.getPrimaryDisplay().workAreaSize),

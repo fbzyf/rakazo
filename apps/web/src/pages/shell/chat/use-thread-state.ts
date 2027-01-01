@@ -1,5 +1,9 @@
 import type { Routine, TaughtSkill, ThreadSnapshot } from "@rakazo/contracts";
-import { threadWindowMessages, withLiveStreamingProgress } from "@rakazo/core";
+import {
+  reconcileVisibleThreadSnapshot,
+  threadWindowMessages,
+  withLiveStreamingProgress,
+} from "@rakazo/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type PinnedAround = {
@@ -60,7 +64,7 @@ export function useThreadState(streamResponses: boolean) {
         const filtered = withLiveStreamingProgress(snapshotRef.current, streamResponsesRef.current);
         liveSnapshotRef.current = applyPinWindow(filtered, pinnedAroundRef.current);
         if (liveListenersRef.current.size > 0) notifyLive();
-        else setSnapshot(filtered);
+        else setSnapshot((previous) => reconcileVisibleThreadSnapshot(previous, filtered));
       };
       if (typeof requestAnimationFrame === "function") {
         if (progressFrameRef.current === null) {
@@ -80,7 +84,7 @@ export function useThreadState(streamResponses: boolean) {
     }
     const filtered = withLiveStreamingProgress(next, streamResponsesRef.current);
     liveSnapshotRef.current = applyPinWindow(filtered, pinnedAroundRef.current);
-    setSnapshot(filtered);
+    setSnapshot((previous) => reconcileVisibleThreadSnapshot(previous, filtered));
     notifyLive();
   }
 
@@ -97,7 +101,7 @@ export function useThreadState(streamResponses: boolean) {
   useEffect(() => {
     const filtered = withLiveStreamingProgress(snapshotRef.current, streamResponses);
     liveSnapshotRef.current = applyPinWindow(filtered, pinnedAroundRef.current);
-    setSnapshot(filtered);
+    setSnapshot((previous) => reconcileVisibleThreadSnapshot(previous, filtered));
     notifyLive();
   }, [streamResponses, notifyLive]);
 

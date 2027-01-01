@@ -3,7 +3,13 @@ import { resetI18nForTests } from "../i18n/i18n";
 import { createMenuActions, creationSpace, isCreateAction } from "./create-chooser";
 
 vi.mock("../appearance/material-icons", () => ({
-  materialIcons: { person_add: 101, group: 102, create_new_folder: 104, grid_view: 103 },
+  materialIcons: {
+    person_add: 101,
+    group: 102,
+    grid_view: 103,
+    article: 104,
+    create_new_folder: 105,
+  },
 }));
 
 afterEach(() => resetI18nForTests());
@@ -13,6 +19,7 @@ describe("create menu", () => {
     resetI18nForTests("de");
     expect(createMenuActions("ios")).toEqual([
       { id: "bot", title: "Neuer Bot", image: "person.crop.circle.badge.plus" },
+      { id: "templates", title: "Bot-Vorlagen", image: "doc.on.doc" },
       { id: "group", title: "Neuer Gruppenchat", image: "person.2" },
       { id: "section", title: "Neuer Abschnitt", image: "folder.badge.plus" },
       { id: "space", title: "Neuer privater Space", image: "square.grid.2x2" },
@@ -22,13 +29,14 @@ describe("create menu", () => {
   it("uses Material icon assets on Android in the same order", () => {
     expect(createMenuActions("android").map(({ id, image }) => [id, image])).toEqual([
       ["bot", 101],
+      ["templates", 104],
       ["group", 102],
-      ["section", 104],
+      ["section", 105],
       ["space", 103],
     ]);
   });
 
-  it.each(["bot", "group", "section", "space"])("accepts %s", (id) => {
+  it.each(["bot", "templates", "group", "section", "space"])("accepts %s", (id) => {
     expect(isCreateAction(id)).toBe(true);
   });
 

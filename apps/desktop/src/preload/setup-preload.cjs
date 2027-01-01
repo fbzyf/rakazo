@@ -6,7 +6,18 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("rakazoSetup", {
   platform: process.platform,
   // A Snap's confinement keeps the app away from the host's Docker.
-  thisComputer: process.env.SNAP === undefined,
+  // HarmonyOS cannot run the app-managed local stack either.
+  thisComputer:
+    process.env.SNAP === undefined &&
+    process.platform !== "ohos" &&
+    process.platform !== "openharmony" &&
+    process.env.RAKAZO_HARMONY !== "1" &&
+    !(Array.isArray(process.argv) && process.argv.includes("--rakazo-harmony")),
+  harmony:
+    process.platform === "ohos" ||
+    process.platform === "openharmony" ||
+    process.env.RAKAZO_HARMONY === "1" ||
+    (Array.isArray(process.argv) && process.argv.includes("--rakazo-harmony")),
   // Read before the page runs, so its first paint is already in the app's language.
   locale: ipcRenderer.sendSync("desktop.setup.locale") ?? { lang: "en", dir: "ltr", messages: {} },
   state: () => ipcRenderer.invoke("desktop.setup.state"),

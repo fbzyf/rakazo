@@ -27,6 +27,7 @@ import {
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
 import { turnMediaLoader } from "../../storage/thread-artifacts.js";
 import { backgroundHelpersAllowed, HELPER_RUN_LIMITS } from "../../tasks/background-helpers.js";
+import { isDesignCrmVisitToolName } from "../../design-crm-tools.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { promptVersion } from "../assembly/prompt-version.js";
 import { snapshotReply } from "../assembly/reply-snapshot.js";
@@ -410,6 +411,7 @@ function modelTurnRequest(
       }),
       memoryRecallOffered: tools.some((tool) => tool.name === "recall_memory"),
       userComputer,
+      designCrmVisitEnabled: strategicBuiltins.some((tool) => isDesignCrmVisitToolName(tool.name)),
     }),
     history: runtimeHistory,
     currentTurnImages,

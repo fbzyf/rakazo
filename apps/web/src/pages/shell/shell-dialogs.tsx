@@ -14,6 +14,7 @@ import type { createSpaceRpc, RpcClient } from "../../lib/query/rpc";
 import { selectSpace } from "../../lib/query/rpc";
 import { SpaceRpcProvider, useBoundSpaceId } from "../../lib/query/space-rpc";
 import type { CreateBotDialogInput } from "./bots/create-bot-dialog";
+import { BotTemplatesDialog, ShareTemplateDialog } from "./bot-templates-dialog";
 import type { CommandPaletteAction } from "./command-palette";
 import type { Panel } from "./right-panel-state";
 
@@ -63,6 +64,8 @@ export function useShellDialogs() {
   const [deleteSectionTarget, setDeleteSectionTarget] = useState<SectionTarget | null>(null);
   const [newSpaceOpen, setNewSpaceOpen] = useState<boolean | { spaceId: string }>(false);
   const [createBotOpen, setCreateBotOpen] = useState(false);
+  const [botTemplatesOpen, setBotTemplatesOpen] = useState(false);
+  const [shareTemplateBot, setShareTemplateBot] = useState<Pick<Bot, "id"> | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   return {
     deleteTarget,
@@ -81,6 +84,10 @@ export function useShellDialogs() {
     setNewSpaceOpen,
     createBotOpen,
     setCreateBotOpen,
+    botTemplatesOpen,
+    setBotTemplatesOpen,
+    shareTemplateBot,
+    setShareTemplateBot,
     commandPaletteOpen,
     setCommandPaletteOpen,
   };
@@ -147,6 +154,10 @@ export function ShellDialogs({
     setNewSpaceOpen,
     createBotOpen,
     setCreateBotOpen,
+    botTemplatesOpen,
+    setBotTemplatesOpen,
+    shareTemplateBot,
+    setShareTemplateBot,
     commandPaletteOpen,
     setCommandPaletteOpen,
   } = dialogs;
@@ -307,6 +318,30 @@ export function ShellDialogs({
             />
           </Suspense>
         </ErrorBoundary>
+      ) : null}
+
+      {botTemplatesOpen ? (
+        <BotTemplatesDialog
+          rpc={rpc}
+          onCancel={() => setBotTemplatesOpen(false)}
+          onUse={async (templateId) => {
+            const bot = await rpc.botTemplates.use({ templateId });
+            setBotTemplatesOpen(false);
+            closeMobileSidebar();
+            navigate(`/app/${bot.id}`);
+            await refreshBots();
+          }}
+        />
+      ) : null}
+
+      {shareTemplateBot ? (
+        <ShareTemplateDialog
+          onCancel={() => setShareTemplateBot(null)}
+          onConfirm={async (audience) => {
+            await rpc.botTemplates.publish({ botId: shareTemplateBot.id, audience });
+            setShareTemplateBot(null);
+          }}
+        />
       ) : null}
 
       {newSpaceOpen ? (

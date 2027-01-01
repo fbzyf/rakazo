@@ -1,5 +1,16 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+function harmonyDesktop() {
+  return (
+    process.platform === "ohos" ||
+    process.platform === "openharmony" ||
+    process.env.RAKAZO_HARMONY === "1" ||
+    (Array.isArray(process.argv) && process.argv.includes("--rakazo-harmony"))
+  );
+}
+
+const harmony = harmonyDesktop();
+
 // A sandboxed preload can only require electron, so channels are named here as literals.
 // ipc-channels.ts lists who may call each one; ipc-channels.test.ts fails when the two disagree.
 
@@ -70,7 +81,7 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
       ipcRenderer.invoke("desktop.miniChat.alert", threadId, body, kind, sound),
   }),
   platform: process.platform,
-  nativeWindowFrame: process.platform !== "darwin",
+  nativeWindowFrame: process.platform !== "darwin" || harmony,
   openCheckout: (url) => ipcRenderer.invoke("desktop.checkout.open", url),
   clipboard: {
     writeText: (text) => ipcRenderer.invoke("desktop.clipboard.write", text),
@@ -102,12 +113,16 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
     quitAndStopAvailable: () => ipcRenderer.invoke("desktop.bots.quitAndStopAvailable"),
     quitAndStop: () => ipcRenderer.invoke("desktop.bots.quitAndStop"),
   },
-  computer: {
-    managesHostChoice: true,
-    requestAccess: () => ipcRenderer.invoke("desktop.computer.requestAccess"),
-    revokeAccess: () => ipcRenderer.invoke("desktop.computer.revokeAccess"),
-    onConfigure: subscribe("desktop.computer.configure"),
-  },
+  ...(harmony
+    ? {}
+    : {
+        computer: {
+          managesHostChoice: true,
+          requestAccess: () => ipcRenderer.invoke("desktop.computer.requestAccess"),
+          revokeAccess: () => ipcRenderer.invoke("desktop.computer.revokeAccess"),
+          onConfigure: subscribe("desktop.computer.configure"),
+        },
+      }),
   server: {
     change: () => ipcRenderer.invoke("desktop.server.change"),
     saved: () => ipcRenderer.invoke("desktop.server.saved"),
@@ -118,12 +133,16 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
     onOpen: queuedSignal("desktop.settings.open"),
     onComputer: queuedSignal("desktop.settings.computer"),
   },
-  device: {
-    state: () => ipcRenderer.invoke("desktop.device.state"),
-    setAllowed: (allowed) => ipcRenderer.invoke("desktop.device.setAllowed", allowed),
-    setBrowserEgress: (botId, hosts) =>
-      ipcRenderer.invoke("desktop.device.setBrowserEgress", botId, hosts),
-  },
+  ...(harmony
+    ? {}
+    : {
+        device: {
+          state: () => ipcRenderer.invoke("desktop.device.state"),
+          setAllowed: (allowed) => ipcRenderer.invoke("desktop.device.setAllowed", allowed),
+          setBrowserEgress: (botId, hosts) =>
+            ipcRenderer.invoke("desktop.device.setBrowserEgress", botId, hosts),
+        },
+      }),
   locale: {
     set: (locale) => ipcRenderer.invoke("desktop.locale.set", locale),
   },

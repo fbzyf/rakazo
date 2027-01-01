@@ -57,7 +57,12 @@ import {
   withHostComputerScreen,
 } from "@rakazo/adapters";
 import type { AuthEnv } from "@rakazo/auth";
-import { createAuth, emailCopyAvailable, isBlockedAuthPath } from "@rakazo/auth";
+import {
+  createAuth,
+  emailCopyAvailable,
+  isBlockedAuthPath,
+  rewriteWecomCallbackRequest,
+} from "@rakazo/auth";
 import type { ModelCredential } from "@rakazo/contracts";
 import { settleWithTimeout } from "@rakazo/core";
 import { encryptionKeyWarning } from "@rakazo/core/node/secrets-guard";
@@ -69,6 +74,7 @@ import {
   createPool,
   databaseOutage,
   parsePositiveInteger,
+  requireMembership,
   runAsSystem,
 } from "@rakazo/db";
 import {
@@ -84,6 +90,7 @@ import { Hono } from "hono";
 import { finishStalledOrganizationDeletions } from "./account/account-deletion.js";
 import { mountAccountImportRoute } from "./account/account-import-route.js";
 import { mountExportRoutes } from "./account/export-routes.js";
+import { mountArtifactDownloadRoute } from "./artifact-download.js";
 import { mountAuthCapabilities } from "./auth/auth-capabilities.js";
 import {
   authLibraryLogger,
@@ -91,7 +98,11 @@ import {
   withAuthLibraryFailures,
 } from "./auth/auth-library-failures.js";
 import { organizationEnrollment, scimDirectory } from "./auth/directory-route.js";
-import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
+import {
+  actorFromMembership,
+  preventSessionResponseCaching,
+  requestSessions,
+} from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountLifecycleHooks } from "./auth/session-hooks.js";
 import { createApiCors, isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
@@ -444,6 +455,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     breachedPasswordCheck: env.breachedPasswordCheck,
     oidc: env.oidc,
     social: env.social,
+    wecom: env.wecom,
     secret: env.authSecret,
     baseURL: env.authUrl,
     webOrigin: env.webOrigin,
@@ -798,6 +810,9 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   });
   mountAuthCapabilities(app, { env, auth, email, billing, prisma });
   mountPublicPlans(app);
+  app.get("/api/auth/callback/wecom", (c) =>
+    auth.handler(emptyAuthBodyAsJson(rewriteWecomCallbackRequest(c.req.raw))),
+  );
   app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     const path = new URL(c.req.url).pathname.replace("/api/auth", "");
     if (isBlockedAuthPath(path)) {
@@ -835,6 +850,18 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   mountRpcRoute(app, router, requestSession, env);
   await mountBotAccess(app, { ...routerDeps, router, encryptionKey: env.encryptionKey }, mcpAuth);
   mountExportRoutes(app, { prisma, auth, artifacts, home, sessionActor, env });
+  mountArtifactDownloadRoute(app, {
+    prisma,
+    artifacts,
+    actorFor: async (request, spaceId) => {
+      const session = await auth.api.getSession({ headers: request.headers });
+      const user = session?.user;
+      if (!session || !user?.email) return null;
+      return actorFromMembership(
+        requireMembership(prisma, { id: user.id, email: user.email }, spaceId, session.session),
+      );
+    },
+  });
   mountArtifactHttpRoutes(app, routerDeps, sessionActor, env);
   mountVoiceHttpRoutes(app, { prisma, secrets, env }, (c) => sessionActor(c.req.raw), env);
   const watch = watchCallAccess({ prisma, authSecret: env.authSecret, sessions });

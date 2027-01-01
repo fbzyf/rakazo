@@ -3,6 +3,7 @@
 import type { ThreadScrollState } from "@rakazo/core";
 import {
   openThreadWindow,
+  reconcileVisibleThreadSnapshot,
   signalSpaceAvailabilityChange,
   withLiveStreamingProgress,
 } from "@rakazo/core";
@@ -13,7 +14,6 @@ import { rpc } from "../api/api";
 import type { MobileSnapshot } from "../api/mobile-types";
 import { ThreadScrollBehavior } from "./scroll/thread-scroll";
 import { ThreadJumpAnchor } from "./thread-jump";
-import { reconcileVisibleThreadSnapshot } from "./thread-snapshot";
 import type { PinnedThreadWindow } from "./thread-window";
 import { applyThreadMessageJump } from "./thread-window";
 

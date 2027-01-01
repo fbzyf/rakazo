@@ -18,6 +18,7 @@ import {
   matchingServerWindow,
   windowForServer,
 } from "../windows/server-windows.js";
+import { harmonyDesktopCapabilities, isHarmonyDesktop } from "../../harmony.js";
 import { setupWindowOptions } from "../windows/window-options.js";
 import {
   isLoopbackAliasOfManagedStack,
@@ -138,6 +139,7 @@ function createSetupWindow() {
     ...(icon ? { icon } : {}),
     webPreferences: {
       preload: path.join(import.meta.dirname, "setup-preload.cjs"),
+      additionalArguments: isHarmonyDesktop() ? ["--rakazo-harmony"] : [],
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -297,7 +299,9 @@ export function registerSetupIpc({
   const saveFromSetup = (payload: unknown, alongside = false, submitted?: BrowserWindow | null) => {
     if (desktop.quitting || setupSaveInProgress || appOpener.busy())
       return Promise.resolve({ ok: false, error: t("A connection attempt is already running.") });
-    const setup = parseSetupInput(payload);
+    const setup = parseSetupInput(payload, {
+      allowLocalStack: harmonyDesktopCapabilities().localStack,
+    });
     if (setup === null) {
       return Promise.resolve({
         ok: false,
@@ -499,6 +503,7 @@ export function registerSetupIpc({
   });
   handleIpc("desktop.setup.stack.state", () => desktop.localStack.state());
   handleIpc("desktop.setup.stack.start", async () => {
+    if (!harmonyDesktopCapabilities().localStack) return desktop.localStack.state();
     const owner = desktop.setupWindow && setupContexts.get(desktop.setupWindow)?.owner;
     const deciding = leftBehindChecksDecided();
     if (deciding !== null) await deciding;

@@ -4,6 +4,7 @@ import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { DesktopSetup } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
+import { isHarmonyDesktop, setupAllowedOnHarmony } from "../../harmony.js";
 import {
   parseStoredServers,
   parseStoredSetup,
@@ -24,7 +25,9 @@ export function setupFilePath(userDataDir: string): string {
 export async function readSetup(userDataDir: string): Promise<DesktopSetup | null> {
   const raw = await readPrivateFile(setupFilePath(userDataDir), MAX_SETUP_BYTES);
   if (raw === null) return null;
-  return parseStoredSetup(raw);
+  return setupAllowedOnHarmony(
+    parseStoredSetup(raw, { allowLocalStack: !isHarmonyDesktop() }),
+  );
 }
 
 /** The current setup and the servers saved besides it; none when the file is missing or unusable. */
@@ -33,7 +36,12 @@ export async function readSavedSetup(
 ): Promise<{ setup: DesktopSetup | null; servers: DesktopSetup[] }> {
   const raw = await readPrivateFile(setupFilePath(userDataDir), MAX_SETUP_BYTES);
   if (raw === null) return { setup: null, servers: [] };
-  return { setup: parseStoredSetup(raw), servers: parseStoredServers(raw) };
+  return {
+    setup: setupAllowedOnHarmony(
+      parseStoredSetup(raw, { allowLocalStack: !isHarmonyDesktop() }),
+    ),
+    servers: parseStoredServers(raw),
+  };
 }
 
 /** The startup target for what is saved here, readable or not. */
